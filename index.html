@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>昱珀非遗文创AI定制工具</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- html2canvas 用于保存方案为图片 -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <!-- GSAP 用于动画效果 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#F9C74F', // 金色主色调
+                        secondary: '#E0F7FA', // 浅蓝辅助色
+                        accent: '#5D4037', // 深棕辅助色
+                        light: '#FFF8E1', // 浅金色背景
+                        dark: '#3E2723', // 深棕色文字
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                        serif: ['Noto Serif SC', 'serif'],
+                    },
+                    backgroundImage: {
+                        'butterfly-pattern': "url('https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/beb996d10fa649abb2353fef9d9a2a33~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026031717552342719C355657FB7E0F90&rrcfp=f06b921b&x-expires=1776333355&x-signature=glRmLbe2h0KfgtXqPrXJyQUcVf0%3D')",
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+            }
+            .butterfly-wing {
+                clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+            }
+            .cloud-pattern {
+                background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M50 30C65 30 75 40 75 55C75 70 65 80 50 80C35 80 25 70 25 55C25 40 35 30 50 30Z' fill='%23F9C74F' fill-opacity='0.1'/%3E%3C/svg%3E");
+            }
+            .scroll-smooth {
+                scroll-behavior: smooth;
+            }
+            .gold-gradient {
+                background: linear-gradient(135deg, #F9C74F 0%, #F1C40F 50%, #D4AC0D 100%);
+            }
+            .blue-gradient {
+                background: linear-gradient(135deg, #E0F7FA 0%, #B2EBF2 50%, #80DEEA 100%);
+            }
+        }
+        
+        /* 自定义复选框样式 */
+        .custom-checkbox {
+            @apply relative inline-flex items-center cursor-pointer;
+        }
+        
+        .custom-checkbox input {
+            @apply sr-only;
+        }
+        
+        .custom-checkbox .checkmark {
+            @apply w-5 h-5 border-2 border-primary rounded-md flex items-center justify-center transition-all duration-300;
+        }
+        
+        .custom-checkbox input:checked ~ .checkmark {
+            @apply bg-primary border-primary;
+        }
+        
+        .custom-checkbox input:checked ~ .checkmark:after {
+            content: '\f00c';
+            font-family: 'FontAwesome';
+            @apply text-white text-xs;
+        }
+        
+        /* 自定义单选框样式 */
+        .custom-radio {
+            @apply relative inline-flex items-center cursor-pointer;
+        }
+        
+        .custom-radio input {
+            @apply sr-only;
+        }
+        
+        .custom-radio .checkmark {
+            @apply w-5 h-5 border-2 border-primary rounded-full flex items-center justify-center transition-all duration-300;
+        }
+        
+        .custom-radio input:checked ~ .checkmark {
+            @apply bg-primary border-primary;
+        }
+        
+        .custom-radio input:checked ~ .checkmark:after {
+            content: '';
+            @apply w-2 h-2 bg-white rounded-full;
+        }
+        
+        /* 加载动画 */
+        .loading-animation {
+            @apply flex flex-col items-center justify-center py-8;
+        }
+        
+        .loading-spinner {
+            @apply w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin;
+        }
+        
+        /* 卡片悬停效果 */
+        .product-card {
+            @apply transition-all duration-300 transform hover:-translate-y-2 hover:shadow-lg;
+        }
+        
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            @apply w-2;
+        }
+        
+        ::-webkit-scrollbar-track {
+            @apply bg-secondary;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            @apply bg-primary rounded-full;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            @apply bg-opacity-80;
+        }
+    </style>
+</head>
+<body class="bg-light text-dark font-sans min-h-screen flex flex-col">
+    <!-- 页面背景 -->
+    <div class="fixed inset-0 bg-butterfly-pattern bg-cover bg-center opacity-5 z-0"></div>
+    
+    <!-- 页面容器 -->
+    <div class="relative z-10 flex-grow container mx-auto px-4 py-8 max-w-6xl">
+        <!-- 页面头部 -->
+        <header class="text-center mb-8">
+            <div class="flex justify-center items-center mb-4">
+                <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mr-4 butterfly-wing">
+                    <i class="fa fa-paint-brush text-white text-2xl"></i>
+                </div>
+                <h1 class="text-3xl md:text-4xl font-serif font-bold text-dark">
+                    <span class="text-primary">昱珀</span>非遗文创AI定制
+                </h1>
+            </div>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                以全球自然蝶翼为原料，结合千年非遗工艺，为您打造独一无二的文创首饰
+            </p>
+        </header>
+        
+        <!-- 主要内容区 -->
+        <main class="flex flex-col lg:flex-row gap-8">
+            <!-- 左侧：需求输入区 -->
+            <section id="input-section" class="lg:w-2/3 bg-white rounded-xl shadow-md p-6 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-primary opacity-10 rounded-full -mr-16 -mt-16"></div>
+                <div class="absolute bottom-0 left-0 w-24 h-24 bg-secondary opacity-20 rounded-full -ml-12 -mb-12"></div>
+                
+                <h2 class="text-2xl font-serif font-bold mb-6 flex items-center">
+                    <i class="fa fa-list-alt text-primary mr-2"></i>
+                    定制需求
+                </h2>
+                
+                <form id="custom-form" class="space-y-6">
+                    <!-- 风格选项 -->
+                    <div class="space-y-3">
+                        <label class="block text-lg font-medium">
+                            <i class="fa fa-paint-brush text-primary mr-1"></i>
+                            风格偏好
+                        </label>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <div class="custom-checkbox">
+                                <input type="checkbox" id="style-luxury" name="style" value="轻奢" class="style-option">
+                                <span class="checkmark"></span>
+                                <span class="ml-2">轻奢</span>
+                            </div>
+                            <div class="custom-checkbox">
+                                <input type="checkbox" id="style-chinese" name="style" value="国风" class="style-option">
+                                <span class="checkmark"></span>
+                                <span class="ml-2">国风</span>
+                            </div>
+                            <div class="custom-checkbox">
+                                <input type="checkbox" id="style-anime" name="style" value="二次元" class="style-option">
+                                <span class="checkmark"></span>
+                                <span class="ml-2">二次元</span>
+                            </div>
+                            <div class="custom-checkbox">
+                                <input type="checkbox" id="style-ethnic" name="style" value="民族风" class="style-option">
+                                <span class="checkmark"></span>
+                                <span class="ml-2">民族风</span>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <input type="text" id="style-custom" placeholder="其他风格，请在此说明" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary">
+                        </div>
+                    </div>
+                    
+                    <!-- 使用场景 -->
+                    <div class="space-y-3">
+                        <label class="block text-lg font-medium">
+                            <i class="fa fa-map-marker text-primary mr-1"></i>
+                            使用场景
+                        </label>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <div class="custom-checkbox">
+                                <input type="checkbox" id="scene-daily" name="scene" value="通勤佩戴" class="scene-option">
+                                <span class="checkmark"></span>
+                                <span class="ml-2">通勤佩戴</span>
+                            </div>
+                            <div class="custom-checkbox">
+                                <input type="checkbox" id="scene-gift" name="scene" value="送礼" class="scene-option">
+                                <span class="checkmark"></span>
+                                <span class="ml-2">送礼</span>
+                            </div>
+                            <div class="custom-checkbox">
+                                <input type="checkbox" id="scene-collect" name="scene" value="收藏" class="scene-option">
+                                <span class="checkmark"></span>
+                                <span class="ml-2">收藏</span>
+                            </div>
+                            <div class="custom-checkbox">
+                                <input type="checkbox" id="scene-family" name="scene" value="亲子共创" class="scene-option">
+                                <span class="checkmark"></span>
+                                <span class="ml-2">亲子共创</span>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <input type="text" id="scene-custom" placeholder="其他场景，请在此说明" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary">
+                        </div>
+                    </div>
+                    
+                    <!-- 颜色偏好 -->
+                    <div class="space-y-3">
+                        <label class="block text-lg font-medium">
+                            <i class="fa fa-palette text-primary mr-1"></i>
+                            颜色偏好
+                        </label>
+                        <div class="grid grid-cols-3 md:grid-cols-6 gap-3">
+                            <div class="custom-checkbox">
+                                <input type="checkbox" id="color-blue" name="color" value="蓝" class="color-option">
+                                <span class="checkmark" style="background-color: #3498db;"></span>
+                                <span class="ml-2">蓝色</span>
+                            </div>
+                            <div class="custom-checkbox">
+                                <input type="checkbox" id="color-green" name="color" value="绿" class="color-option">
+                                <span class="checkmark" style="background-color: #2ecc71;"></span>
+                                <span class="ml-2">绿色</span>
+                            </div>
+                            <div class="custom-checkbox">
+                                <input type="checkbox" id="color-gold" name="color" value="金" class="color-option">
+                                <span class="checkmark" style="background-color: #f1c40f;"></span>
+                                <span class="ml-2">金色</span>
+                            </div>
+                            <div class="custom-checkbox">
+                                <input type="checkbox" id="color-pink" name="color" value="粉" class="color-option">
+                                <span class="checkmark" style="background-color: #e74c3c;"></span>
+                                <span class="ml-2">粉色</span>
+                            </div>
+                            <div class="custom-checkbox">
+                                <input type="checkbox" id="color-white" name="color" value="白" class="color-option">
+                                <span class="checkmark" style="background-color: #ecf0f1;"></span>
+                                <span class="ml-2">白色</span>
+                            </div>
+                            <div class="custom-checkbox">
+                                <input type="checkbox" id="color-custom" name="color" value="自定义" class="color-option">
+                                <span class="checkmark"></span>
+                                <span class="ml-2">自定义</span>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <input type="color" id="color-picker" value="#F9C74F" class="w-16 h-8 border border-gray-300 rounded-md cursor-pointer">
+                            <span class="ml-2 text-sm text-gray-500">选择自定义颜色</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 寓意需求 -->
+                    <div class="space-y-3">
+                        <label class="block text-lg font-medium">
+                            <i class="fa fa-heart text-primary mr-1"></i>
+                            寓意需求
+                        </label>
+                        <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                            <div class="custom-checkbox">
+                                <input type="checkbox" id="meaning-freedom" name="meaning" value="自由" class="meaning-option">
+                                <span class="checkmark"></span>
+                                <span class="ml-2">自由</span>
+                            </div>
+                            <div class="custom-checkbox">
+                                <input type="checkbox" id="meaning-luck" name="meaning" value="吉祥" class="meaning-option">
+                                <span class="checkmark"></span>
+                                <span class="ml-2">吉祥</span>
+                            </div>
+                            <div class="custom-checkbox">
+                                <input type="checkbox" id="meaning-rebirth" name="meaning" value="重生" class="meaning-option">
+                                <span class="checkmark"></span>
+                                <span class="ml-2">重生</span>
+                            </div>
+                            <div class="custom-checkbox">
+                                <input type="checkbox" id="meaning-romance" name="meaning" value="浪漫" class="meaning-option">
+                                <span class="checkmark"></span>
+                                <span class="ml-2">浪漫</span>
+                            </div>
+                            <div class="custom-checkbox">
+                                <input type="checkbox" id="meaning-other" name="meaning" value="其他" class="meaning-option">
+                                <span class="checkmark"></span>
+                                <span class="ml-2">其他</span>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <input type="text" id="meaning-custom" placeholder="其他寓意，请在此说明" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary">
+                        </div>
+                    </div>
+                    
+                    <!-- 预算范围 -->
+                    <div class="space-y-3">
+                        <label class="block text-lg font-medium">
+                            <i class="fa fa-money text-primary mr-1"></i>
+                            预算范围
+                        </label>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <div class="custom-radio">
+                                <input type="radio" id="budget-1" name="budget" value="50-100元" class="budget-option">
+                                <span class="checkmark"></span>
+                                <span class="ml-2">50-100元</span>
+                            </div>
+                            <div class="custom-radio">
+                                <input type="radio" id="budget-2" name="budget" value="101-200元" class="budget-option">
+                                <span class="checkmark"></span>
+                                <span class="ml-2">101-200元</span>
+                            </div>
+                            <div class="custom-radio">
+                                <input type="radio" id="budget-3" name="budget" value="201-500元" class="budget-option">
+                                <span class="checkmark"></span>
+                                <span class="ml-2">201-500元</span>
+                            </div>
+                            <div class="custom-radio">
+                                <input type="radio" id="budget-4" name="budget" value="500元以上" class="budget-option">
+                                <span class="checkmark"></span>
+                                <span class="ml-2">500元以上</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 提交按钮 -->
+                    <div class="pt-4">
+                        <button type="button" id="submit-btn" class="w-full py-3 px-6 bg-primary text-white font-medium rounded-lg shadow-md hover:bg-opacity-90 transition-all duration-300 flex items-center justify-center">
+                            <i class="fa fa-magic mr-2"></i>
+                            生成我的专属昱珀方案
+                        </button>
+                    </div>
+                </form>
+            </section>
+            
+            <!-- 右侧：辅助展示区 -->
+            <aside class="lg:w-1/3 space-y-6">
+                <!-- 热门昱珀产品 -->
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-xl font-serif font-bold mb-4 flex items-center">
+                        <i class="fa fa-fire text-primary mr-2"></i>
+                        热门昱珀产品
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        <!-- 热门产品1 -->
+                        <div class="product-card bg-light rounded-lg overflow-hidden">
+                            <img src="https://p3-doubao-search-sign.byteimg.com/ecom-shop-material/jpeg_m_3175c5bc8e31b530b570b5f9c81426a4_sx_298072_www612-816~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1789293337&x-signature=ndSCrUSx%2Bb81ygUae%2FBCNzGUbjI%3D" alt="夜明珠纯银昱珀工艺蝶翅手链" class="w-full h-40 object-cover">
+                            <div class="p-3">
+                                <h4 class="font-medium">夜明珠纯银蝶翅手链</h4>
+                                <p class="text-sm text-gray-600">清冷风设计，融合蝶翼天然纹理</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 热门产品2 -->
+                        <div class="product-card bg-light rounded-lg overflow-hidden">
+                            <img src="https://p11-doubao-search-sign.byteimg.com/ecom-shop-material/jpeg_m_edc6bf0421c9157920b8afc4b72786fa_sx_127489_www800-800~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1789293337&x-signature=9qJTXxCl5QumfiyhWOUmlyj2kLI%3D" alt="大蓝闪蝶开口戒" class="w-full h-40 object-cover">
+                            <div class="p-3">
+                                <h4 class="font-medium">大蓝闪蝶开口戒</h4>
+                                <p class="text-sm text-gray-600">采用稀有大蓝闪蝶翼，可调节尺寸</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 热门产品3 -->
+                        <div class="product-card bg-light rounded-lg overflow-hidden">
+                            <img src="https://p26-doubao-search-sign.byteimg.com/ecom-shop-material/jpeg_m_f760fcf9c394f03feb9c62d16d570d4e_sx_219758_www612-816~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1789293337&x-signature=L9NIcsNSK9YXW%2FTPTqgaavHCY9k%3D" alt="大蓝闪蝶吊坠项链" class="w-full h-40 object-cover">
+                            <div class="p-3">
+                                <h4 class="font-medium">大蓝闪蝶吊坠项链</h4>
+                                <p class="text-sm text-gray-600">经典款，展现蝶翼天然蓝色光泽</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 昱珀工艺介绍 -->
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-xl font-serif font-bold mb-4 flex items-center">
+                        <i class="fa fa-info-circle text-primary mr-2"></i>
+                        关于昱珀工艺
+                    </h3>
+                    
+                    <!-- 昱珀历史时间轴 -->
+                    <div class="mb-6">
+                        <h4 class="font-medium mb-3 text-primary">千年传承历史</h4>
+                        <div class="relative pl-6 border-l-2 border-primary border-opacity-30">
+                            <div class="mb-4 relative">
+                                <div class="absolute -left-[25px] w-4 h-4 bg-primary rounded-full"></div>
+                                <p class="text-sm font-medium">唐代初期 (公元618年)</p>
+                                <p class="text-xs text-gray-600">昱珀工艺起源于唐代宫廷，专为皇室制作珠宝饰品</p>
+                            </div>
+                            <div class="mb-4 relative">
+                                <div class="absolute -left-[25px] w-4 h-4 bg-primary rounded-full"></div>
+                                <p class="text-sm font-medium">宋代 (公元960-1279年)</p>
+                                <p class="text-xs text-gray-600">工艺传入民间，成为文人雅士喜爱的装饰品</p>
+                            </div>
+                            <div class="mb-4 relative">
+                                <div class="absolute -left-[25px] w-4 h-4 bg-primary rounded-full"></div>
+                                <p class="text-sm font-medium">清代 (公元1644-1912年)</p>
+                                <p class="text-xs text-gray-600">工艺达到鼎盛，与花丝镶嵌等传统工艺结合</p>
+                            </div>
+                            <div class="relative">
+                                <div class="absolute -left-[25px] w-4 h-4 bg-primary rounded-full"></div>
+                                <p class="text-sm font-medium">现代 (2006年至今)</p>
+                                <p class="text-xs text-gray-600">被列入国家级非物质文化遗产，传统工艺与现代设计结合</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 趣味互动：蝶翼知识小测验 -->
+                    <div class="mb-6 bg-light p-4 rounded-lg">
+                        <h4 class="font-medium mb-3 text-primary flex items-center">
+                            <i class="fa fa-question-circle mr-1"></i>
+                            蝶翼知识小测验
+                        </h4>
+                        <div id="quiz-container">
+                            <p class="text-sm mb-2">大蓝闪蝶的蓝色来自于？</p>
+                            <div class="space-y-1">
+                                <div class="custom-radio">
+                                    <input type="radio" id="quiz-1-a" name="quiz-1" value="a" class="quiz-option">
+                                    <span class="checkmark"></span>
+                                    <span class="ml-2 text-sm">蓝色色素</span>
+                                </div>
+                                <div class="custom-radio">
+                                    <input type="radio" id="quiz-1-b" name="quiz-1" value="b" class="quiz-option">
+                                    <span class="checkmark"></span>
+                                    <span class="ml-2 text-sm">结构色（光线散射）</span>
+                                </div>
+                                <div class="custom-radio">
+                                    <input type="radio" id="quiz-1-c" name="quiz-1" value="c" class="quiz-option">
+                                    <span class="checkmark"></span>
+                                    <span class="ml-2 text-sm">食物中的蓝色素</span>
+                                </div>
+                            </div>
+                            <button id="quiz-submit" class="mt-3 w-full py-1 bg-primary text-white text-sm rounded hover:bg-opacity-90 transition-colors">
+                                提交答案
+                            </button>
+                            <div id="quiz-result" class="mt-2 text-sm hidden"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3 text-sm">
+                        <p>
+                            <i class="fa fa-leaf text-primary mr-1"></i>
+                            <strong>自然蝶翼</strong>：采用全球精选蝶翼，保留天然纹理与色彩
+                        </p>
+                        <p>
+                            <i class="fa fa-heart text-primary mr-1"></i>
+                            <strong>东方哲思</strong>：每件作品都蕴含着对自然与生命的感悟
+                        </p>
+                    </div>
+                    
+                    <div class="mt-4 pt-4 border-t border-gray-200">
+                        <a href="#" class="text-primary hover:underline flex items-center">
+                            <i class="fa fa-envelope-o mr-1"></i>
+                            联系我们
+                        </a>
+                    </div>
+                </div>
+            </aside>
+        </main>
+        
+        <!-- AI生成结果区 (初始隐藏) -->
+        <section id="result-section" class="mt-8 bg-white rounded-xl shadow-md p-6 hidden">
+            <h2 class="text-2xl font-serif font-bold mb-6 flex items-center">
+                <i class="fa fa-star text-primary mr-2"></i>
+                您的专属昱珀方案
+            </h2>
+            
+            <!-- 加载中状态 (初始隐藏) -->
+            <div id="loading-state" class="loading-animation hidden">
+                <div class="loading-spinner"></div>
+                <p class="mt-4 text-lg font-medium">AI正在定制中...</p>
+                <p class="text-sm text-gray-500" id="loading-timer">预计剩余时间：10秒</p>
+            </div>
+            
+            <!-- 结果展示区 (初始隐藏) -->
+            <div id="result-content" class="hidden">
+                <!-- 方案卡片容器 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8" id="方案卡片容器">
+                    <!-- 方案卡片将通过JavaScript动态生成 -->
+                </div>
+                
+                <!-- 操作按钮 -->
+                <div class="flex flex-wrap gap-4 justify-center">
+                    <button id="regenerate-btn" class="py-2 px-6 bg-secondary text-dark font-medium rounded-lg shadow-sm hover:bg-opacity-90 transition-all duration-300 flex items-center">
+                        <i class="fa fa-refresh mr-2"></i>
+                        重新生成
+                    </button>
+                    <button id="save-btn" class="py-2 px-6 bg-primary text-white font-medium rounded-lg shadow-md hover:bg-opacity-90 transition-all duration-300 flex items-center">
+                        <i class="fa fa-download mr-2"></i>
+                        保存方案
+                    </button>
+                    <button id="contact-btn" class="py-2 px-6 gold-gradient text-white font-medium rounded-lg shadow-md hover:opacity-90 transition-all duration-300 flex items-center">
+                        <i class="fa fa-shopping-cart mr-2"></i>
+                        联系购买
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- 页脚 -->
+    <footer class="relative z-10 bg-dark text-white py-6 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="mb-2">昱珀非遗文创 © 2026 保留所有权利</p>
+            <p class="text-sm text-gray-400">以自然之美，传文化之魂</p>
+        </div>
+    </footer>
+    
+    <!-- 微信联系弹窗 (初始隐藏) -->
+    <div id="wechat-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">联系购买</h3>
+                <button id="close-modal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fa fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="text-center py-4">
+                <p class="mb-4">请扫描下方二维码，添加客服微信咨询购买</p>
+                <div class="bg-gray-100 p-4 inline-block rounded-lg">
+                    <div class="w-40 h-40 bg-gray-200 flex items-center justify-center">
+                        <i class="fa fa-qrcode text-6xl text-gray-400"></i>
+                    </div>
+                </div>
+                <p class="mt-4 text-sm text-gray-500">微信号：YuPer_Art</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- AI智能助手 (固定在右下角) -->
+    <div class="fixed bottom-6 right-6 z-40">
+        <!-- 助手按钮 -->
+        <button id="ai-assistant-btn" class="w-14 h-14 rounded-full bg-primary text-white shadow-lg flex items-center justify-center hover:bg-opacity-90 transition-all duration-300">
+            <i class="fa fa-comments text-2xl"></i>
+        </button>
+        
+        <!-- 助手对话框 (初始隐藏) -->
+        <div id="ai-assistant-panel" class="hidden absolute bottom-16 right-0 w-80 md:w-96 bg-white rounded-xl shadow-xl overflow-hidden">
+            <!-- 对话框头部 -->
+            <div class="bg-primary text-white p-4 flex justify-between items-center">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 rounded-full bg-white text-primary flex items-center justify-center mr-2">
+                        <i class="fa fa-robot"></i>
+                    </div>
+                    <h3 class="font-medium">昱珀AI助手</h3>
+                </div>
+                <button id="close-assistant" class="text-white hover:text-gray-200">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            
+            <!-- 对话内容区 -->
+            <div id="chat-messages" class="p-4 h-80 overflow-y-auto bg-light">
+                <!-- 欢迎消息 -->
+                <div class="flex mb-4">
+                    <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center mr-2 flex-shrink-0">
+                        <i class="fa fa-robot text-sm"></i>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg shadow-sm max-w-[80%]">
+                        <p class="text-sm">您好！我是昱珀AI助手，很高兴为您服务。您可以用自然语言描述您想要的昱珀首饰，我会为您提供个性化推荐。</p>
+                        <p class="text-xs text-gray-500 mt-1">例如："我想要一个蓝色的、适合送礼的蝶翼项链，预算300元左右"</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 输入区域 -->
+            <div class="p-3 border-t">
+                <form id="chat-form" class="flex">
+                    <input type="text" id="user-input" placeholder="请描述您的需求..." class="flex-grow px-4 py-2 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                    <button type="submit" class="bg-primary text-white px-4 py-2 rounded-r-lg hover:bg-opacity-90">
+                        <i class="fa fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 产品数据
+        const products = [
+            {
+                id: 1,
+                name: "大蓝闪蝶项链",
+                image: "https://p26-doubao-search-sign.byteimg.com/ecom-shop-material/jpeg_m_f760fcf9c394f03feb9c62d16d570d4e_sx_219758_www612-816~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1789293337&x-signature=L9NIcsNSK9YXW%2FTPTqgaavHCY9k%3D",
+                reason: "采用稀有大蓝闪蝶翼，展现自然宝石般光泽，象征自由与蜕变",
+                tags: ["昱珀", "大蓝闪蝶", "925银"],
+                type: "现有产品"
+            },
+            {
+                id: 2,
+                name: "吉丁虫吊坠",
+                image: "https://p11-doubao-search-sign.byteimg.com/labis/260389aa749d1246f382819802ca620f~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1789293337&x-signature=SnSLWMA6uYUYtWIs76W%2BB2BmAO0%3D",
+                reason: "吉丁虫鞘翅呈现金属般光泽，与金色底座相得益彰，寓意吉祥如意",
+                tags: ["昱珀", "吉丁虫", "花丝镶嵌"],
+                type: "现有产品"
+            },
+            {
+                id: 3,
+                name: "蝶翼珍珠耳环",
+                image: "https://p3-doubao-search-sign.byteimg.com/labis/491e2a020ed14cae7464928d3f7de2d4~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1789293337&x-signature=p4dWHq164DlomghUMKWGzCbgkX0%3D",
+                reason: "蝶翼纹理与珍珠的温润完美结合，适合日常佩戴，展现优雅气质",
+                tags: ["昱珀", "珍珠", "耳环"],
+                type: "现有产品"
+            },
+            {
+                id: 4,
+                name: "AI定制款-蓝金蝶梦",
+                image: "https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/1d996183e3f44dbfb0ccf56274d0253d~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026031717552342719C355657FB7E0F90&rrcfp=f06b921b&x-expires=1776333353&x-signature=%2FI9wtsamoI%2FjsIoS0bZRnX5hZQg%3D",
+                reason: "根据您的轻奢风格和蓝色偏好定制，融合传统花丝工艺与现代设计",
+                tags: ["昱珀", "花丝镶嵌", "AI定制款"],
+                type: "AI定制款"
+            },
+            {
+                id: 5,
+                name: "AI定制款-绿珠蝶语",
+                image: "https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/90e97ade3cde4fa7869a154a3b70cff4~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026031717552342719C355657FB7E0F90&rrcfp=f06b921b&x-expires=1776333353&x-signature=7%2BcNh0S7QgXz%2BOY%2BMyncrUl0vO4%3D",
+                reason: "结合您对绿色的喜爱与国风偏好，采用传统点翠工艺与现代设计",
+                tags: ["昱珀", "点翠工艺", "AI定制款"],
+                type: "AI定制款"
+            }
+        ];
+        
+        // DOM元素
+        const submitBtn = document.getElementById('submit-btn');
+        const inputSection = document.getElementById('input-section');
+        const resultSection = document.getElementById('result-section');
+        const loadingState = document.getElementById('loading-state');
+        const resultContent = document.getElementById('result-content');
+        const loadingTimer = document.getElementById('loading-timer');
+        const方案卡片容器 = document.getElementById('方案卡片容器');
+        const regenerateBtn = document.getElementById('regenerate-btn');
+        const saveBtn = document.getElementById('save-btn');
+        const contactBtn = document.getElementById('contact-btn');
+        const wechatModal = document.getElementById('wechat-modal');
+        const closeModal = document.getElementById('close-modal');
+        
+        // 表单提交处理
+        submitBtn.addEventListener('click', function() {
+            // 获取表单数据
+            const formData = {
+                style: getSelectedValues('style'),
+                styleCustom: document.getElementById('style-custom').value,
+                scene: getSelectedValues('scene'),
+                sceneCustom: document.getElementById('scene-custom').value,
+                color: getSelectedValues('color'),
+                colorCustom: document.getElementById('color-picker').value,
+                meaning: getSelectedValues('meaning'),
+                meaningCustom: document.getElementById('meaning-custom').value,
+                budget: document.querySelector('input[name="budget"]:checked')?.value || ''
+            };
+            
+            // 简单验证
+            if (formData.style.length === 0 && !formData.styleCustom) {
+                alert('请至少选择一种风格或填写自定义风格');
+                return;
+            }
+            
+            if (!formData.budget) {
+                alert('请选择预算范围');
+                return;
+            }
+            
+            // 显示结果区域和加载状态
+            resultSection.classList.remove('hidden');
+            loadingState.classList.remove('hidden');
+            resultContent.classList.add('hidden');
+            
+            // 滚动到结果区域
+            resultSection.scrollIntoView({ behavior: 'smooth' });
+            
+            // 倒计时动画
+            let seconds = 10;
+            const timer = setInterval(() => {
+                seconds--;
+                loadingTimer.textContent = `预计剩余时间：${seconds}秒`;
+                
+                if (seconds <= 0) {
+                    clearInterval(timer);
+                    generateResults(formData);
+                }
+            }, 1000);
+        });
+        
+        // 生成结果
+        function generateResults(formData) {
+            // 隐藏加载状态，显示结果
+            loadingState.classList.add('hidden');
+            resultContent.classList.remove('hidden');
+            
+            // 根据用户选择过滤和排序产品
+            let filteredProducts = [...products];
+            
+            // 简单的匹配逻辑
+            if (formData.color.includes('蓝')) {
+                filteredProducts.sort((a, b) => {
+                    if (a.name.includes('蓝')) return -1;
+                    if (b.name.includes('蓝')) return 1;
+                    return 0;
+                });
+            }
+            
+            if (formData.meaning.includes('自由')) {
+                filteredProducts.sort((a, b) => {
+                    if (a.reason.includes('自由')) return -1;
+                    if (b.reason.includes('自由')) return 1;
+                    return 0;
+                });
+            }
+            
+            // 限制显示3-5个产品
+            filteredProducts = filteredProducts.slice(0, 5);
+            
+            // 清空容器
+           方案卡片容器.innerHTML = '';
+            
+            // 生成方案卡片
+            filteredProducts.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card bg-light rounded-xl overflow-hidden shadow-md';
+                
+                // 添加AI定制款标签
+                const tagClass = product.type === 'AI定制款' ? 'bg-primary text-white' : 'bg-secondary text-dark';
+                
+                card.innerHTML = `
+                    <div class="relative">
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-48 object-cover">
+                        <span class="absolute top-2 right-2 px-2 py-1 text-xs font-medium rounded-full ${tagClass}">
+                            ${product.type}
+                        </span>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="text-lg font-medium mb-2">${product.name}</h3>
+                        <p class="text-sm text-gray-600 mb-3">${product.reason}</p>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            ${product.tags.map(tag => `<span class="px-2 py-1 bg-gray-100 text-xs rounded-full">${tag}</span>`).join('')}
+                        </div>
+                        <button class="w-full py-2 bg-secondary text-dark text-sm rounded-lg hover:bg-opacity-80 transition-all duration-300">
+                            查看细节
+                        </button>
+                    </div>
+                `;
+                
+                方案卡片容器.appendChild(card);
+                
+                // 添加卡片动画
+                gsap.from(card, {
+                    y: 50,
+                    opacity: 0,
+                    duration: 0.5,
+                    delay: Math.random() * 0.3
+                });
+            });
+        }
+        
+        // 重新生成按钮
+        regenerateBtn.addEventListener('click', function() {
+            // 滚动到输入区域
+            inputSection.scrollIntoView({ behavior: 'smooth' });
+            
+            // 重置表单（保留用户输入）
+            // 这里可以根据需要添加重置逻辑
+        });
+        
+        // 保存方案按钮
+        saveBtn.addEventListener('click', function() {
+            // 使用html2canvas保存结果为图片
+            html2canvas(document.getElementById('result-content')).then(canvas => {
+                const link = document.createElement('a');
+                link.download = '昱珀定制方案.png';
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        });
+        
+        // 联系购买按钮
+        contactBtn.addEventListener('click', function() {
+            wechatModal.classList.remove('hidden');
+        });
+        
+        // 关闭弹窗
+        closeModal.addEventListener('click', function() {
+            wechatModal.classList.add('hidden');
+        });
+        
+        // 点击弹窗外部关闭
+        wechatModal.addEventListener('click', function(e) {
+            if (e.target === wechatModal) {
+                wechatModal.classList.add('hidden');
+            }
+        });
+        
+        // 辅助函数：获取多选框选中值
+        function getSelectedValues(name) {
+            const checkboxes = document.querySelectorAll(`input[name="${name}"]:checked`);
+            return Array.from(checkboxes).map(cb => cb.value);
+        }
+        
+        // 页面加载动画
+        document.addEventListener('DOMContentLoaded', function() {
+            gsap.from('header', {
+                y: -50,
+                opacity: 0,
+                duration: 1,
+                ease: 'power3.out'
+            });
+            
+            gsap.from('section, aside', {
+                y: 50,
+                opacity: 0,
+                duration: 0.8,
+                stagger: 0.2,
+                delay: 0.3,
+                ease: 'power3.out'
+            });
+        });
+        
+        // 蝶翼知识小测验功能
+        const quizSubmit = document.getElementById('quiz-submit');
+        const quizResult = document.getElementById('quiz-result');
+        
+        if (quizSubmit) {
+            quizSubmit.addEventListener('click', function() {
+                const selectedOption = document.querySelector('input[name="quiz-1"]:checked');
+                
+                if (!selectedOption) {
+                    quizResult.textContent = '请选择一个答案';
+                    quizResult.className = 'mt-2 text-sm text-red-500';
+                    quizResult.classList.remove('hidden');
+                    return;
+                }
+                
+                if (selectedOption.value === 'b') {
+                    quizResult.innerHTML = '✓ 正确！大蓝闪蝶的蓝色来自于结构色，是由翅膀上的微观结构散射光线产生的，而非蓝色色素。';
+                    quizResult.className = 'mt-2 text-sm text-green-500';
+                } else {
+                    quizResult.innerHTML = '✗ 不正确。大蓝闪蝶的蓝色来自于结构色，是由翅膀上的微观结构散射光线产生的，而非蓝色色素。';
+                    quizResult.className = 'mt-2 text-sm text-red-500';
+                }
+                
+                quizResult.classList.remove('hidden');
+                
+                // 禁用选项和按钮
+                document.querySelectorAll('.quiz-option').forEach(option => {
+                    option.disabled = true;
+                });
+                quizSubmit.disabled = true;
+                quizSubmit.classList.add('opacity-50');
+            });
+        }
+        
+        // AI智能助手功能
+        const aiAssistantBtn = document.getElementById('ai-assistant-btn');
+        const aiAssistantPanel = document.getElementById('ai-assistant-panel');
+        const closeAssistant = document.getElementById('close-assistant');
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+        const chatMessages = document.getElementById('chat-messages');
+        
+        // 打开/关闭助手面板
+        if (aiAssistantBtn && aiAssistantPanel) {
+            aiAssistantBtn.addEventListener('click', function() {
+                aiAssistantPanel.classList.toggle('hidden');
+                
+                // 添加动画效果
+                if (!aiAssistantPanel.classList.contains('hidden')) {
+                    gsap.from(aiAssistantPanel, {
+                        y: 20,
+                        opacity: 0,
+                        duration: 0.3,
+                        ease: 'power2.out'
+                    });
+                }
+            });
+            
+            if (closeAssistant) {
+                closeAssistant.addEventListener('click', function() {
+                    aiAssistantPanel.classList.add('hidden');
+                });
+            }
+        }
+        
+        // 处理聊天表单提交
+        if (chatForm) {
+            chatForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const message = userInput.value.trim();
+                
+                if (!message) return;
+                
+                // 添加用户消息
+                addMessage('user', message);
+                
+                // 清空输入框
+                userInput.value = '';
+                
+                // 显示AI正在输入状态
+                const typingIndicator = document.createElement('div');
+                typingIndicator.className = 'flex mb-4 typing-indicator';
+                typingIndicator.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center mr-2 flex-shrink-0">
+                        <i class="fa fa-robot text-sm"></i>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg shadow-sm max-w-[80%]">
+                        <p class="text-sm">
+                            <span class="typing-dot"></span>
+                            <span class="typing-dot"></span>
+                            <span class="typing-dot"></span>
+                        </p>
+                    </div>
+                `;
+                chatMessages.appendChild(typingIndicator);
+                
+                // 滚动到底部
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                
+                // 模拟AI回复延迟
+                setTimeout(() => {
+                    // 移除输入指示器
+                    chatMessages.removeChild(typingIndicator);
+                    
+                    // 添加AI回复
+                    const aiResponse = generateAIResponse(message);
+                    addMessage('ai', aiResponse);
+                    
+                    // 滚动到底部
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }, 1500);
+            });
+        }
+        
+        // 添加消息到聊天窗口
+        function addMessage(sender, message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'flex mb-4' + (sender === 'user' ? ' justify-end' : '');
+            
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="bg-primary text-white p-3 rounded-lg shadow-sm max-w-[80%]">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-gray-300 text-gray-700 flex items-center justify-center ml-2 flex-shrink-0">
+                        <i class="fa fa-user text-sm"></i>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center mr-2 flex-shrink-0">
+                        <i class="fa fa-robot text-sm"></i>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg shadow-sm max-w-[80%]">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                `;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+        }
+        
+        // 生成AI回复
+        function generateAIResponse(userMessage) {
+            // 简单的关键词匹配逻辑
+            const message = userMessage.toLowerCase();
+            
+            // 提取关键信息
+            const hasBlue = message.includes('蓝') || message.includes('青');
+            const hasGreen = message.includes('绿');
+            const hasGold = message.includes('金') || message.includes('黄');
+            const hasPink = message.includes('粉') || message.includes('红');
+            const hasWhite = message.includes('白');
+            
+            const isNecklace = message.includes('项链') || message.includes('吊坠');
+            const isRing = message.includes('戒指') || message.includes('指环');
+            const isEarring = message.includes('耳环') || message.includes('耳坠') || message.includes('耳钉');
+            const isBracelet = message.includes('手链') || message.includes('手镯');
+            
+            const isGift = message.includes('礼物') || message.includes('送礼') || message.includes('送人');
+            const isDaily = message.includes('日常') || message.includes('通勤');
+            const isCollection = message.includes('收藏') || message.includes('珍藏');
+            
+            // 预算判断
+            let budget = '';
+            if (message.includes('100元以下') || message.includes('50-100') || (message.includes('便宜') && message.includes('实惠'))) {
+                budget = '50-100元';
+            } else if (message.includes('100-200') || message.includes('101-200') || message.includes('两百元以内')) {
+                budget = '101-200元';
+            } else if (message.includes('200-500') || message.includes('201-500') || message.includes('五百元以内')) {
+                budget = '201-500元';
+            } else if (message.includes('500以上') || message.includes('高端') || message.includes('奢华')) {
+                budget = '500元以上';
+            }
+            
+            // 生成回复
+            let response = '';
+            
+            if (isNecklace) {
+                if (hasBlue) {
+                    response = '根据您的需求，我推荐"大蓝闪蝶项链"。这款项链采用稀有大蓝闪蝶翼，展现自然宝石般光泽，非常适合送礼或日常佩戴。';
+                } else if (hasGreen) {
+                    response = '根据您的需求，我推荐"绿珠蝶语项链"。这款AI定制款项链结合了绿色蝶翼与珍珠元素，充满自然生机，适合日常佩戴。';
+                } else {
+                    response = '根据您的需求，我推荐"蝶舞金辉项链"。这款项链融合了金色元素与多彩蝶翼，既华丽又不失优雅，适合各种场合佩戴。';
+                }
+            } else if (isRing) {
+                response = '根据您的需求，我推荐"蝶韵开口戒"。这款戒指采用可调节设计，适合不同手指尺寸，表面镶嵌天然蝶翼，展现独特纹理。';
+            } else if (isEarring) {
+                response = '根据您的需求，我推荐"蝶翼珍珠耳环"。这款耳环将蝶翼纹理与珍珠的温润完美结合，适合日常佩戴，展现优雅气质。';
+            } else if (isBracelet) {
+                response = '根据您的需求，我推荐"夜明珠纯银蝶翅手链"。这款手链采用清冷风设计，融合蝶翼天然纹理，佩戴舒适，适合日常搭配。';
+            } else {
+                response = '感谢您的咨询！根据您的描述，我建议您可以考虑我们的"大蓝闪蝶项链"或"蝶舞金辉吊坠"，这两款产品都非常受欢迎。您可以点击上方的"定制需求"区域，选择更多细节，我们将为您生成专属方案。';
+            }
+            
+            // 添加预算相关建议
+            if (budget) {
+                response += ` 您的预算范围在${budget}，我们有多款产品可供选择，建议您在定制需求中明确预算，获取更精准的推荐。`;
+            }
+            
+            // 添加使用场景建议
+            if (isGift) {
+                response += ' 作为礼物，我们会提供精美包装和贺卡，非常适合送礼。';
+            } else if (isCollection) {
+                response += ' 作为收藏品，我们会提供收藏证书和专门的展示盒，方便您珍藏。';
+            }
+            
+            return response;
+        }
+    </script>
+
+    <script src="https://agi-dev-platform-web.cdn.bcebos.com/ai_apaas/embed/output/embedLiteSDK.js?responseExpires=0&t=1774342105918"></script>
+    <script>
+        new EmbedLiteSDK({appId: 'adfa1517-a330-4437-bdbb-b96d3bffb517', code: 'embedSv1AMHxMGd44hpaHFcom'});
+    </script>
+</body>
+</html>
